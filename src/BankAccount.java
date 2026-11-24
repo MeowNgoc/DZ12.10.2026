@@ -14,7 +14,6 @@ public class BankAccount {
         if (feePercent < 0) {
             throw new IllegalArgumentException("Комиссия не может быть отрицательной");
         }
-
         this.balance = bal;
         this.dailyLimit = dailyLimit;
         this.feePercent = feePercent;
@@ -49,9 +48,12 @@ public class BankAccount {
             throw new IllegalArgumentException("Недостаточно средств с учетом комиссии");
         }
 
-        Balance deduction = new Balance(totalToDeduct, Currency.RUB);
-        this.balance = this.balance.subtract(deduction);
-        receiver.deposit(amount);
+        Balance deduction = new Balance(totalToDeduct, this.balance.getCur());
+        Balance newSender = this.balance.subtract(deduction);
+        Balance newReceiver = receiver.balance.add(amount);
+
+        this.balance = newSender;
+        receiver.balance = newReceiver;
 
         transferredToday = Math.addExact(transferredToday, amount.getSumma());
     }

@@ -1,6 +1,6 @@
 public final class Balance {
     private final long summa;
-    private final Currency cur = Currency.RUB;
+    private final Currency cur;
 
     public Balance(long summa, Currency curr) {
         if (summa < 0) {
@@ -9,23 +9,16 @@ public final class Balance {
         if (curr == null) {
             throw new IllegalArgumentException("Валюта не может быть null");
         }
-
-        long resultSumma = summa;
-        if (curr != Currency.RUB) {
-            resultSumma = convert(summa, curr);
-        }
-        this.summa = resultSumma;
-    }
-
-    private long convert(long summa, Currency curr) {
-        return Math.multiplyExact(summa, curr.getPriceInRublesKopecks());
+        this.summa = summa;
+        this.cur = curr;
     }
 
     public Balance add(Balance other) {
         if (other == null) {
             throw new IllegalArgumentException("Баланс не может быть null");
         }
-        long newSum = Math.addExact(this.summa, other.summa);
+        Balance converted = other.convertTo(this.cur);
+        long newSum = Math.addExact(this.summa, converted.summa);
         return new Balance(newSum, this.cur);
     }
 
@@ -33,11 +26,24 @@ public final class Balance {
         if (other == null) {
             throw new IllegalArgumentException("Баланс не может быть null");
         }
-        if (other.summa > this.summa) {
+        Balance converted = other.convertTo(this.cur);
+        if (converted.summa > this.summa) {
             throw new IllegalArgumentException("Недостаточно средств");
         }
-        long newSum = Math.subtractExact(this.summa, other.summa);
+        long newSum = Math.subtractExact(this.summa, converted.summa);
         return new Balance(newSum, this.cur);
+    }
+
+    public Balance convertTo(Currency target) {
+        if (target == null) {
+            throw new IllegalArgumentException("Валюта не может быть null");
+        }
+        if (target == this.cur) {
+            return this;
+        }
+        long result = Math.multiplyExact(this.summa, this.cur.getPriceInRublesKopecks())
+                / target.getPriceInRublesKopecks();
+        return new Balance(result, target);
     }
 
     public long getSumma() {

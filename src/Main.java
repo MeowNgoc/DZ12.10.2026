@@ -32,5 +32,12 @@ public class Main {
         } catch (IllegalArgumentException e) {
             System.out.println("Ошибка: " + e.getMessage());
         }
+
+        System.out.println("\n5. Конвертация 10 000 руб в другие валюты");
+        Balance rub = new Balance(1_000_000, Currency.RUB);
+        System.out.println("Рубли:   " + rub);
+        System.out.println("Доллары: " + rub.convertTo(Currency.USD));
+        System.out.println("Евро:    " + rub.convertTo(Currency.EUR));
+        System.out.println("Юани:    " + rub.convertTo(Currency.CNY));
     }
 }
